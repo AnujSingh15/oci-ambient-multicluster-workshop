@@ -1,0 +1,45 @@
+# Gloo Platform Management Plane Helm Values
+# Used for: helm upgrade -i gloo-platform gloo-platform/gloo-platform
+# Target: OKE Cluster 1 (management cluster), Kubernetes 1.31.10
+
+glooMgmtServer:
+  enabled: true
+  serviceType: LoadBalancer
+  # OCI-specific: adds annotation for OCI LB shape
+  serviceAnnotations:
+    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "100"
+
+glooUi:
+  enabled: true
+  serviceType: LoadBalancer
+  serviceAnnotations:
+    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "100"
+
+prometheus:
+  enabled: true
+
+redis:
+  deployment:
+    enabled: true
+
+telemetryGateway:
+  enabled: true
+  service:
+    type: LoadBalancer
+    annotations:
+      service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+      service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+      service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "100"
+
+telemetryCollector:
+  enabled: true
+
+common:
+  cluster: cluster1
+
+# License key is passed via --set at install time:
+# --set licensing.glooMeshLicenseKey=${GLOO_MESH_LICENSE_KEY}

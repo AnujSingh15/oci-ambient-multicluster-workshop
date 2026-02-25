@@ -1,0 +1,37 @@
+# VirtualService — Pin reviews traffic to v1 only
+# Demonstrates L7 routing via Istio Waypoint in Ambient mode
+# Apply to both clusters:
+#   kubectl --context=${CLUSTER1} apply -n bookinfo -f reviews-v1.yaml
+#   kubectl --context=${CLUSTER2} apply -n bookinfo -f reviews-v1.yaml
+
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews
+  namespace: bookinfo
+spec:
+  hosts:
+    - reviews
+  http:
+    - route:
+        - destination:
+            host: reviews
+            subset: v1
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: reviews
+  namespace: bookinfo
+spec:
+  host: reviews
+  subsets:
+    - name: v1
+      labels:
+        version: v1
+    - name: v2
+      labels:
+        version: v2
+    - name: v3
+      labels:
+        version: v3

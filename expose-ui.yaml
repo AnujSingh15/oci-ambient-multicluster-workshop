@@ -1,0 +1,27 @@
+# Expose Gloo Mesh UI via a dedicated LoadBalancer
+# Apply to Cluster 1 (management cluster):
+#   kubectl --context=${CLUSTER1} apply -n gloo-mesh -f expose-ui.yaml
+#
+# OCI Note: This creates a public OCI Load Balancer on port 8090.
+# For internal access only, add the oci-load-balancer-internal annotation.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: gloo-mesh-ui-external
+  namespace: gloo-mesh
+  annotations:
+    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "100"
+spec:
+  type: LoadBalancer
+  selector:
+    app: gloo-mesh-ui
+  ports:
+    - name: console
+      port: 8090
+      targetPort: 8090
+    - name: grpc
+      port: 10101
+      targetPort: 10101

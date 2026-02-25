@@ -1,0 +1,30 @@
+# East-West Gateway for Cluster 2
+# Apply to: kubectl --context=${CLUSTER2} apply -n istio-eastwest -f ew-gateway-cluster2.yaml
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: istio-eastwest
+  namespace: istio-eastwest
+  labels:
+    istio.io/expose-istiod: "15012"
+    topology.istio.io/network: cluster2
+  # Uncomment for OCI flexible LB shape or private LB:
+  # annotations:
+  #   service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+  #   service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+  #   service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "100"
+  #   service.beta.kubernetes.io/oci-load-balancer-internal: "true"
+spec:
+  gatewayClassName: istio-eastwest
+  listeners:
+    - name: cross-network
+      port: 15008
+      protocol: HBONE
+      tls:
+        mode: Passthrough
+    - name: xds-tls
+      port: 15012
+      protocol: TLS
+      tls:
+        mode: Passthrough
